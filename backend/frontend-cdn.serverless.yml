@@ -1,0 +1,67 @@
+service: cpis-frontend-cdn
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  region: us-east-1
+  stage: dev
+
+resources:
+  Resources:
+    FrontendCloudFrontDistribution:
+      Type: AWS::CloudFront::Distribution
+      Properties:
+        DistributionConfig:
+          Comment: CPIS frontend HTTPS CDN for EC2 origin
+          Enabled: true
+          HttpVersion: http2
+          IPV6Enabled: true
+          DefaultRootObject: index.html
+          PriceClass: PriceClass_100
+          Origins:
+            - Id: frontend-ec2-origin
+              DomainName: ec2-18-207-246-62.compute-1.amazonaws.com
+              CustomOriginConfig:
+                HTTPPort: 80
+                HTTPSPort: 443
+                OriginProtocolPolicy: http-only
+                OriginSSLProtocols:
+                  - TLSv1.2
+          DefaultCacheBehavior:
+            TargetOriginId: frontend-ec2-origin
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods:
+              - GET
+              - HEAD
+              - OPTIONS
+            CachedMethods:
+              - GET
+              - HEAD
+            Compress: true
+            ForwardedValues:
+              QueryString: false
+              Cookies:
+                Forward: none
+          ViewerCertificate:
+            CloudFrontDefaultCertificate: true
+          CustomErrorResponses:
+            - ErrorCode: 403
+              ResponseCode: 200
+              ResponsePagePath: /index.html
+              ErrorCachingMinTTL: 0
+            - ErrorCode: 404
+              ResponseCode: 200
+              ResponsePagePath: /index.html
+              ErrorCachingMinTTL: 0
+  Outputs:
+    FrontendCloudFrontDomainName:
+      Description: CloudFront default domain for frontend HTTPS access
+      Value:
+        Fn::GetAtt:
+          - FrontendCloudFrontDistribution
+          - DomainName
+    FrontendCloudFrontDistributionId:
+      Description: CloudFront distribution id
+      Value:
+        Ref: FrontendCloudFrontDistribution

@@ -1,0 +1,368 @@
+@import 'tailwindcss';
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-background: #f3f4f6;
+  --color-surface: #ffffff;
+  --color-accent: #000000;
+  --color-accent-hover: #333333;
+  --font-sans: 'Space Grotesk', 'Inter', sans-serif;
+  --color-border-light: rgba(0, 0, 0, 0.18);
+  /* Minimalistic light mode border */
+  --color-border-dark: rgba(255, 255, 255, 0.12);
+  /* Minimalistic dark mode border */
+}
+
+@layer base {
+  body {
+    background-color: #f4f4f9;
+    color: #111111;
+    -webkit-font-smoothing: antialiased;
+    font-family: var(--font-sans);
+    position: relative;
+    min-height: 100vh;
+  }
+
+  /* Highly optimized ambient mesh gradient using hardware-accelerated fixed pseudo-element */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(at 40% 20%, hsla(250, 100%, 74%, 0.12) 0px, transparent 50%),
+      radial-gradient(at 80% 0%, hsla(189, 100%, 56%, 0.12) 0px, transparent 50%),
+      radial-gradient(at 0% 50%, hsla(340, 100%, 76%, 0.12) 0px, transparent 50%),
+      radial-gradient(at 80% 50%, hsla(22, 100%, 77%, 0.12) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, hsla(242, 100%, 70%, 0.12) 0px, transparent 50%),
+      radial-gradient(at 80% 100%, hsla(250, 100%, 74%, 0.12) 0px, transparent 50%),
+      radial-gradient(at 0% 0%, hsla(343, 100%, 76%, 0.12) 0px, transparent 50%);
+    will-change: transform;
+  }
+}
+
+/* View Transition API config for circular reveal */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  display: block;
+}
+
+/* Fallback for browsers out of View Transition support */
+.theme-transitioning * {
+  transition: background-color 0.5s ease-in-out, border-color 0.5s ease-in-out, color 0.5s ease-in-out !important;
+}
+
+/* Dark mode body overrides */
+.dark body,
+html.dark body {
+  background-color: #020617;
+  color: #e2e8f0;
+}
+
+.dark body::before,
+html.dark body::before {
+  display: none;
+}
+
+/* Markdown Renderer CSS Variables — used by renderMarkdown() inline styles */
+:root {
+  --md-code-bg: #0b1220;
+  --md-code-fg: #dbeafe;
+  --md-code-border: #1e293b;
+  --md-inline-code-bg: #eef2ff;
+  --md-inline-code-fg: #4338ca;
+  --md-inline-code-border: #c7d2fe;
+  --md-strong: #0f172a;
+  --md-heading: #1f2937;
+  --md-bullet: #475569;
+  --md-table-border: #e2e8f0;
+  --md-table-header-bg: #f8fafc;
+}
+
+html.dark {
+  --md-code-bg: #0f172a;
+  --md-code-fg: #e2e8f0;
+  --md-code-border: #334155;
+  --md-inline-code-bg: #1e1b4b;
+  --md-inline-code-fg: #a5b4fc;
+  --md-inline-code-border: #312e81;
+  --md-strong: #f1f5f9;
+  --md-heading: #e2e8f0;
+  --md-bullet: #94a3b8;
+  --md-table-border: #334155;
+  --md-table-header-bg: #1e293b;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Hide ALL native scrollbars (use CustomScrollbar.jsx instead) */
+::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+html,
+body,
+* {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+html,
+body {
+  /* Firefox scrollbar styles cannot use backdrop-filter easily, so fallback to thin/auto */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 23, 42, 0.2) transparent;
+}
+
+.dark html,
+.dark body {
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+
+/* --- Global Effects Standardization --- */
+
+/* 1. Liquid Button Utility */
+.btn-liquid {
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  /* Light mode: Airy glass with deep structural shadow */
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 4px 15px -2px rgba(0, 0, 0, 0.08), inset 0 2px 0 0 rgba(255, 255, 255, 0.8);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dark .btn-liquid {
+  /* Dark mode: Deep glass with subtle ambient glow */
+  background: rgba(30, 41, 59, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 15px -2px rgba(0, 0, 0, 0.4), inset 0 1px 0 0 rgba(255, 255, 255, 0.05), 0 0 10px 0 rgba(99, 102, 241, 0.05);
+  /* very faint indigo glow */
+}
+
+.btn-liquid:hover {
+  /* Light mode hover: lifts up, deeper shadow */
+  background: rgba(255, 255, 255, 0.65);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 25px -4px rgba(0, 0, 0, 0.12), inset 0 2px 0 0 rgba(255, 255, 255, 1);
+}
+
+.dark .btn-liquid:hover {
+  /* Dark mode hover: lifts up, stronger neon glow */
+  background: rgba(51, 65, 85, 0.6);
+  box-shadow: 0 12px 25px -4px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.1), 0 0 15px 0 rgba(99, 102, 241, 0.15);
+  /* stronger indigo glow */
+}
+
+/* 2. Liquid Glass Cards/Panels */
+.liquid-glass {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  /* Light mode: Deep floating glass */
+  background: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.1), inset 0 2px 0 0 rgba(255, 255, 255, 0.9);
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.dark .liquid-glass {
+  /* Dark mode: Stealthy glass with subtle rim light and ambient dark shadow */
+  background: rgba(15, 23, 42, 0.45);
+  box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.4), inset 0 1px 0 0 rgba(255, 255, 255, 0.05), 0 0 20px -5px rgba(99, 102, 241, 0.05);
+  /* base subtle glow */
+}
+
+/* Hover effects for liquid-glass when used dynamically */
+.liquid-glass.interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px -4px rgba(0, 0, 0, 0.15), inset 0 2px 0 0 rgba(255, 255, 255, 1);
+}
+
+.dark .liquid-glass.interactive:hover {
+  box-shadow: 0 12px 40px -4px rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.1), 0 0 25px -5px rgba(99, 102, 241, 0.15);
+  /* intensified glow on hover */
+}
+
+/* Solid glass fallback: no backdrop-filter, for heavy pages */
+.glass-solid {
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.1), inset 0 2px 0 0 rgba(255, 255, 255, 0.9);
+}
+
+.dark .glass-solid {
+  background: rgba(15, 23, 42, 0.9);
+  box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.4), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .liquid-glass,
+  .btn-liquid,
+  .glass-solid {
+    transition: none;
+  }
+}
+
+/* Isolate paint for smoother scrolling and less reflow */
+.contain-paint {
+  contain: layout style paint;
+}
+
+/* Prevent horizontal overflow at all viewport sizes */
+html,
+body {
+  overflow-x: hidden !important;
+  max-width: 100vw;
+}
+
+/* Slim scrollbar for inner panels — visible but subtle */
+.slim-scrollbar::-webkit-scrollbar {
+  display: block !important;
+  width: 4px !important;
+  height: 4px !important;
+}
+
+.slim-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.slim-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+
+.dark .slim-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.15);
+}
+
+.slim-scrollbar {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(148, 163, 184, 0.25) transparent !important;
+}
+
+/* iOS safe area support */
+@supports (padding-top: env(safe-area-inset-top)) {
+  .safe-area-top {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Touch-friendly tap targets */
+@media (max-width: 640px) {
+
+  button,
+  a,
+  [role="button"] {
+    min-height: 36px;
+  }
+}
+
+/* --- Theme Borders & Components --- */
+
+.theme-border {
+  border: 1px solid var(--color-border-light);
+  transition: border-color 0.5s ease;
+}
+
+.dark .theme-border,
+html.dark .theme-border {
+  border: 1px solid var(--color-border-dark);
+}
+
+.theme-border-b {
+  border-bottom: 1px solid var(--color-border-light);
+  transition: border-color 0.5s ease;
+}
+
+.dark .theme-border-b,
+html.dark .theme-border-b {
+  border-bottom: 1px solid var(--color-border-dark);
+}
+
+.theme-border-t {
+  border-top: 1px solid var(--color-border-light);
+  transition: border-color 0.5s ease;
+}
+
+.dark .theme-border-t,
+html.dark .theme-border-t {
+  border-top: 1px solid var(--color-border-dark);
+}
+
+.theme-border-l {
+  border-left: 1px solid var(--color-border-light);
+  transition: border-color 0.5s ease;
+}
+
+.dark .theme-border-l,
+html.dark .theme-border-l {
+  border-left: 1px solid var(--color-border-dark);
+}
+
+.theme-border-r {
+  border-right: 1px solid var(--color-border-light);
+  transition: border-color 0.5s ease;
+}
+
+.dark .theme-border-r,
+html.dark .theme-border-r {
+  border-right: 1px solid var(--color-border-dark);
+}
+
+.theme-dropdown {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--color-border-light);
+  /* Light mode: Deep floating menu */
+  box-shadow: 0 12px 40px -4px rgba(0, 0, 0, 0.12), inset 0 2px 0 0 rgba(255, 255, 255, 0.9);
+  border-radius: 0.75rem;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark .theme-dropdown,
+html.dark .theme-dropdown {
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid var(--color-border-dark);
+  /* Dark mode: Stealthy menu with ambient glow */
+  box-shadow: 0 12px 40px -4px rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.1), 0 0 20px -5px rgba(99, 102, 241, 0.1);
+}
+
+.theme-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-light);
+  border-radius: 1rem;
+  /* Light mode: Flat but lifted card */
+  box-shadow: 0 4px 15px -2px rgba(0, 0, 0, 0.05), inset 0 2px 0 0 rgba(255, 255, 255, 0.8);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark .theme-card,
+html.dark .theme-card {
+  background: #0f172a;
+  border: 1px solid var(--color-border-dark);
+  /* Dark mode: Flat stealth card with very subtle glow */
+  box-shadow: 0 4px 15px -2px rgba(0, 0, 0, 0.3), inset 0 1px 0 0 rgba(255, 255, 255, 0.03), 0 0 10px 0 rgba(99, 102, 241, 0.03);
+}
