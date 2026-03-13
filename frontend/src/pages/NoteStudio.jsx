@@ -1015,7 +1015,7 @@ User request: ${prompt}`,
         if (!showAiScrollButton && isAiPanelOpen) {
             aiScrollToBottom();
         }
-    }, [aiMessages, isAskingAi, isAiPanelOpen]);
+    }, [aiMessages, isAskingAi, isAiPanelOpen, showAiScrollButton]);
 
     const handleAiScroll = (e) => {
         const { scrollTop, scrollHeight, clientHeight } = e.target;

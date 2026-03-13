@@ -1572,7 +1572,7 @@ ${content}`;
         if (!showScrollButton) {
             scrollToBottom();
         }
-    }, [messages, isTranscribing, isLoading]);
+    }, [messages, isTranscribing, isLoading, showScrollButton]);
 
     const handleScroll = (e) => {
         const { scrollTop, scrollHeight, clientHeight } = e.target;

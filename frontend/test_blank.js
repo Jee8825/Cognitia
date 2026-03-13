@@ -1,6 +1,6 @@
-const http = require('http');
+import http from 'http';
 
-http.get('http://localhost:5174/notes/studio', (res) => {
+http.get('http://localhost:5173/notes/studio', (res) => {
   let data = '';
   res.on('data', chunk => data += chunk);
   res.on('end', () => {
